@@ -1,0 +1,6 @@
+{
+  "name": "AquaFlow",
+  "description": "Daily water intake tracker with hydration-weighted beverages, live weather adjustments, and a drink reminder countdown timer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

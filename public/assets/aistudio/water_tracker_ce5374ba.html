@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AquaFlow — Daily Water Intake Tracker</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #edf4f9;
+      --bg-shell: #f8fbfd;
+      --bg-card: #ffffff;
+      --bg-soft: #f0f7fc;
+      --border-soft: #dfeaf3;
+      --text-ink: #0f1f30;
+      --text-muted: #587087;
+      --ocean: #0284c7;
+      --ocean-bright: #0ea5e9;
+      --ocean-deep: #0369a1;
+      --ocean-tint: #e0f2fe;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --coffee: #7c4a2d;
+      --berry: #be123c;
+      --danger: #dc2626;
+      --shadow-card: 0 2px 10px rgba(15, 31, 48, 0.04), 0 1px 2px rgba(15, 31, 48, 0.03);
+      --shadow-shell: 0 20px 60px rgba(2, 62, 104, 0.12), 0 4px 16px rgba(15, 31, 48, 0.06);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #060f17;
+      --bg-shell: #08131d;
+      --bg-card: #102130;
+      --bg-soft: #152b3d;
+      --border-soft: #1e384f;
+      --text-ink: #eaf4fc;
+      --text-muted: #8ea9c0;
+      --ocean: #0ea5e9;
+      --ocean-bright: #38bdf8;
+      --ocean-deep: #7dd3fc;
+      --ocean-tint: rgba(14, 165, 233, 0.18);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+
+    /* Dark theme surface & typography overrides */
+    [data-theme="dark"] header {
+      background: rgba(8, 19, 29, 0.9) !important;
+    }
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .sheet-panel {
+      background: var(--bg-card) !important;
+      border-color: var(--border-soft) !important;
+    }
+    [data-theme="dark"] .pill-nav {
+      background: rgba(16, 33, 48, 0.92) !important;
+      border-color: rgba(38, 69, 96, 0.9) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+    }
+    [data-theme="dark"] .orb-container {
+      background: linear-gradient(180deg, #0d1d2b 0%, #102638 100%) !important;
+      border-color: rgba(56, 189, 248, 0.2) !important;
+    }
+    [data-theme="dark"] .orb-readout {
+      background: rgba(10, 22, 34, 0.62) !important;
+    }
+    [data-theme="dark"] #ring-track {
+      stroke: #1b3246 !important;
+    }
+    [data-theme="dark"] #progress-ring-circle {
+      stroke: #38bdf8 !important;
+    }
+    [data-theme="dark"] .toast {
+      background: #1a354b !important;
+      border: 1px solid #2b4f6c !important;
+    }
+    [data-theme="dark"] input[type="range"].ocean-range {
+      background: #1c354a !important;
+    }
+    [data-theme="dark"] input[type="range"].ocean-range::-webkit-slider-thumb {
+      background: #38bdf8 !important;
+      border-color: #102130 !important;
+    }
+    [data-theme="dark"] .sheet-handle {
+      background: #2b475e !important;
+    }
+
+    /* Remap arbitrary light utility classes in dark mode */
+    [data-theme="dark"] [class*="bg-white"] {
+      background-color: var(--bg-card) !important;
+    }
+    [data-theme="dark"] [class*="bg-[#f8fbfd]"] {
+      background-color: var(--bg-shell) !important;
+    }
+    [data-theme="dark"] [class*="bg-[#f7fbfe]"],
+    [data-theme="dark"] [class*="bg-[#f0f7fc]"],
+    [data-theme="dark"] [class*="bg-[#edf7fd]"],
+    [data-theme="dark"] [class*="bg-[#edf4f9]"] {
+      background-color: var(--bg-soft) !important;
+    }
+    [data-theme="dark"] [class*="bg-[#e8f2f9]"] {
+      background-color: #142a3c !important;
+    }
+    [data-theme="dark"] [class*="bg-[#e0f2fe]"],
+    [data-theme="dark"] [class*="bg-[#e6f3fb]"] {
+      background-color: rgba(14, 165, 233, 0.18) !important;
+    }
+    [data-theme="dark"] [class*="text-[#0f1f30]"] {
+      color: var(--text-ink) !important;
+    }
+    [data-theme="dark"] [class*="text-[#587087]"],
+    [data-theme="dark"] [class*="text-[#4b6781]"],
+    [data-theme="dark"] [class*="text-[#486580]"],
+    [data-theme="dark"] [class*="text-[#36516b]"],
+    [data-theme="dark"] [class*="text-[#3b556e]"],
+    [data-theme="dark"] [class*="text-[#5b748b]"],
+    [data-theme="dark"] [class*="text-[#647b91]"] {
+      color: var(--text-muted) !important;
+    }
+    [data-theme="dark"] [class*="text-[#0c4a6e]"],
+    [data-theme="dark"] [class*="text-[#0369a1]"],
+    [data-theme="dark"] [class*="text-[#0284c7]"] {
+      color: #7dd3fc !important;
+    }
+    [data-theme="dark"] [class*="text-white"] {
+      color: #ffffff !important;
+    }
+    [data-theme="dark"] [class*="border-[#dfeaf3]"],
+    [data-theme="dark"] [class*="border-[#d6e7f2]"],
+    [data-theme="dark"] [class*="border-[#e7f0f7]"],
+    [data-theme="dark"] [class*="border-[#ebf2f8]"],
+    [data-theme="dark"] [class*="border-[#dcebf5]"],
+    [data-theme="dark"] [class*="divide-[#ebf2f8]"] > * + * {
+      border-color: var(--border-soft) !important;
+    }
+    [data-theme="dark"] [class*="border-[#fecaca]"] {
+      border-color: rgba(248, 113, 113, 0.38) !important;
+    }
+    [data-theme="dark"] [class*="text-[#dc2626]"] {
+      color: #f87171 !important;
+    }
+    [data-theme="dark"] [class*="hover:bg-[#f0f7fc]"]:hover {
+      background-color: #193247 !important;
+    }
+    [data-theme="dark"] [class*="hover:bg-[#fef2f2]"]:hover {
+      background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    [data-theme="dark"] input[type="number"],
+    [data-theme="dark"] input[type="time"],
+    [data-theme="dark"] input[type="text"] {
+      background-color: #0b1925 !important;
+      border-color: var(--border-soft) !important;
+      color: var(--text-ink) !important;
+    }
+    [data-theme="dark"] input::placeholder {
+      color: #607d96 !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-shell);
+      color: var(--text-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    body {
+      display: block;
+      padding: 0;
+      margin: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Ring & Wave Animation */
+    .ring-progress {
+      transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center;
+    }
+
+    .orb-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 164px;
+      height: 164px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f3f9fd 0%, #e6f3fb 100%);
+      border: 1px solid rgba(2, 132, 199, 0.12);
+    }
+
+    .water-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.32) 0%, rgba(2, 132, 199, 0.55) 100%);
+      transition: height 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wave-svg {
+      position: absolute;
+      top: -13px;
+      left: 0;
+      width: 200%;
+      height: 16px;
+      animation: waveMove 6s linear infinite;
+    }
+
+    .wave-svg.back {
+      top: -15px;
+      opacity: 0.45;
+      animation: waveMove 9s linear infinite reverse;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Tactile press */
+    .pressable {
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .pressable:active {
+      transform: scale(0.96);
+    }
+
+    /* Horizontal pill scrollbar hidden */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom scroll area */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 18px 110px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Directional page slide animations */
+    @keyframes slideInFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(34px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-34px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-from-right {
+      animation: slideInFromRight 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .slide-from-left {
+      animation: slideInFromLeft 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Circular reveal for theme switch (View Transitions API) */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide-from-right,
+      .slide-from-left {
+        animation: none;
+      }
+    }
+
+    /* Floating pill bottom navigation */
+    .pill-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      padding: 0 18px;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .pill-nav {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 231, 242, 0.95);
+      box-shadow: 0 12px 32px rgba(2, 62, 104, 0.14), 0 2px 8px rgba(15, 31, 48, 0.06);
+    }
+
+    /* Bottom sheet transition */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 48, 0.36);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+      z-index: 40;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 12px 20px 28px;
+      box-shadow: 0 -10px 40px rgba(15, 31, 48, 0.14);
+      transform: translateY(100%);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      max-height: 85%;
+      overflow-y: auto;
+    }
+    .sheet-panel.open {
+      transform: translateY(0);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 18px;
+      right: 18px;
+      bottom: max(94px, calc(env(safe-area-inset-bottom) + 84px));
+      z-index: 35;
+      background: #0f2537;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(15, 31, 48, 0.24);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Pulse on goal completion */
+    @keyframes celebrate {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.04); }
+    }
+    .goal-reached {
+      animation: celebrate 600ms ease;
+    }
+
+    /* Range slider styling */
+    input[type="range"].ocean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #dcebf5;
+      outline: none;
+    }
+    input[type="range"].ocean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--ocean);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- Top Header -->
+    <header class="px-5 pt-5 pb-3 flex items-center justify-between gap-3 bg-[#f8fbfd]/90 backdrop-blur-sm z-20">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#0ea5e9] to-[#0284c7] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </span>
+          <h1 class="text-[17px] font-semibold tracking-tight text-[#0f1f30] truncate">AquaFlow</h1>
+        </div>
+      </div>
+
+      <!-- Unit Toggle -->
+      <div class="flex items-center bg-[#e8f2f9] p-1 rounded-full border border-[#d6e7f2] shrink-0" role="group" aria-label="Unit toggle">
+        <button id="unit-ml" type="button" class="pressable px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer">
+          ml
+        </button>
+        <button id="unit-oz" type="button" class="pressable px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer">
+          oz
+        </button>
+      </div>
+    </header>
+
+    <!-- Date Switcher -->
+    <div class="px-5 pb-3 flex items-center justify-between">
+      <button id="prev-day" type="button" class="pressable w-8 h-8 rounded-full bg-white border border-[#dfeaf3] flex items-center justify-center text-[#36516b] hover:border-[#0ea5e9] cursor-pointer" aria-label="Previous day">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button id="date-label-btn" type="button" class="pressable text-center cursor-pointer px-3 py-1 rounded-full hover:bg-[#e8f2f9]/60">
+        <div id="date-title" class="text-sm font-semibold text-[#0f1f30]">Today</div>
+        <div id="date-subtitle" class="text-xs text-[#587087]"></div>
+      </button>
+      <button id="next-day" type="button" class="pressable w-8 h-8 rounded-full bg-white border border-[#dfeaf3] flex items-center justify-center text-[#36516b] hover:border-[#0ea5e9] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Next day">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Main Scrollable Views -->
+    <main class="app-scroll no-scrollbar" id="main-scroll">
+      <!-- VIEW 1: TODAY -->
+      <section id="view-today" class="space-y-4">
+        <!-- Progress Ring Card -->
+        <div class="card px-5 py-5 flex flex-col items-center">
+          <div class="relative flex items-center justify-center" id="ring-wrapper">
+            <svg width="212" height="212" viewBox="0 0 212 212" class="relative z-10">
+              <defs>
+                <linearGradient id="oceanRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+              <!-- Track -->
+              <circle id="ring-track" cx="106" cy="106" r="94" fill="none" stroke="#e4f0f8" stroke-width="12" />
+              <!-- Progress -->
+              <circle
+                id="progress-ring-circle"
+                cx="106"
+                cy="106"
+                r="94"
+                fill="none"
+                stroke="#0284c7"
+                stroke-width="12"
+                stroke-linecap="round"
+                transform="rotate(-90 106 106)"
+                class="ring-progress"
+              />
+            </svg>
+
+            <!-- Center Water Orb -->
+            <div class="orb-container absolute flex flex-col items-center justify-center z-0">
+              <div class="water-fill" id="water-orb-fill">
+                <svg class="wave-svg back" viewBox="0 0 400 20" preserveAspectRatio="none">
+                  <path d="M0,10 Q50,0 100,10 T200,10 T300,10 T400,10 L400,20 L0,20 Z" fill="#0ea5e9" />
+                </svg>
+                <svg class="wave-svg" viewBox="0 0 400 20" preserveAspectRatio="none">
+                  <path d="M0,10 Q50,20 100,10 T200,10 T300,10 T400,10 L400,20 L0,20 Z" fill="#0284c7" />
+                </svg>
+              </div>
+              <div class="orb-readout relative z-10 text-center px-3 py-1.5 rounded-2xl bg-white/60 backdrop-blur-[2px]">
+                <div id="ring-percent" class="text-[34px] leading-none font-bold tracking-tight text-[#0f1f30] tabular-nums">0%</div>
+                <div id="ring-consumed" class="text-xs font-semibold text-[#0c4a6e] mt-1 tabular-nums">0 ml</div>
+                <div id="ring-goal" class="text-xs text-[#3b556e] tabular-nums">of 2.5 L</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Metrics Row -->
+          <div class="w-full grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#ebf2f8]">
+            <div class="text-center">
+              <div class="text-xs text-[#587087]">Remaining</div>
+              <div id="stat-remaining" class="text-sm font-semibold text-[#0f1f30] mt-0.5 tabular-nums">—</div>
+            </div>
+            <div class="text-center border-x border-[#ebf2f8]">
+              <div class="text-xs text-[#587087]">Drinks</div>
+              <div id="stat-count" class="text-sm font-semibold text-[#0f1f30] mt-0.5 tabular-nums">0</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-[#587087]">Raw Vol</div>
+              <div id="stat-raw" class="text-sm font-semibold text-[#0f1f30] mt-0.5 tabular-nums">0 ml</div>
+            </div>
+          </div>
+          <div id="hydration-note" class="mt-2.5 text-xs text-[#0369a1] bg-[#edf7fd] px-3 py-1 rounded-full hidden"></div>
+        </div>
+
+        <!-- Countdown Timer & Weather Card -->
+        <div id="timer-weather-card" class="card p-4 space-y-3">
+          <!-- Next Drink Countdown -->
+          <div id="timer-section" class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="timer-dot" class="w-2 h-2 rounded-full bg-[#0284c7] shrink-0"></span>
+                  <span id="timer-status-label" class="text-xs font-semibold uppercase tracking-wider text-[#587087]">Next drink in</span>
+                </div>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span id="timer-countdown" class="text-2xl font-bold tracking-tight text-[#0f1f30] tabular-nums">60:00</span>
+                  <span id="timer-target-time" class="text-xs text-[#587087] tabular-nums">at —</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="timer-snooze-btn" type="button" title="Snooze 10 minutes" aria-label="Snooze 10 minutes" class="pressable px-2.5 h-8 rounded-full bg-[#f0f7fc] border border-[#dfeaf3] text-xs font-semibold text-[#0369a1] hover:border-[#7dd3fc] cursor-pointer tabular-nums">+10m</button>
+                <button id="timer-pause-btn" type="button" title="Pause or resume timer" aria-label="Pause or resume timer" class="pressable w-8 h-8 rounded-full bg-[#f0f7fc] border border-[#dfeaf3] flex items-center justify-center text-[#36516b] hover:border-[#7dd3fc] cursor-pointer">
+                  <svg id="timer-pause-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button id="timer-reset-btn" type="button" title="Reset countdown" aria-label="Reset countdown" class="pressable w-8 h-8 rounded-full bg-[#f0f7fc] border border-[#dfeaf3] flex items-center justify-center text-[#36516b] hover:border-[#7dd3fc] cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#edf4f9] overflow-hidden">
+              <div id="timer-progress-bar" class="h-full rounded-full bg-[#0284c7] transition-[width] duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[#587087]">
+              <span id="timer-last-drink" class="tabular-nums">Last drink: —</span>
+              <span id="timer-interval-badge" class="font-medium text-[#0284c7] tabular-nums">60m pace</span>
+            </div>
+          </div>
+
+          <div class="border-t border-[#ebf2f8]"></div>
+
+          <!-- Weather Awareness Row -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="weather-icon-wrap" class="w-9 h-9 rounded-xl bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center shrink-0"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="weather-temp" class="text-sm font-bold text-[#0f1f30] tabular-nums">27°C</span>
+                  <span id="weather-cond" class="text-xs text-[#587087] truncate">Partly cloudy</span>
+                </div>
+                <div class="text-xs text-[#587087] truncate">
+                  <span id="weather-location">Kampala</span> · <span id="weather-humidity" class="tabular-nums">66%</span> humidity
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="weather-impact-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#edf7fd] text-[#0369a1] tabular-nums">+12%</span>
+              <button id="weather-refresh-btn" type="button" title="Refresh live weather" aria-label="Refresh live weather" class="pressable w-8 h-8 rounded-full bg-[#f0f7fc] border border-[#dfeaf3] flex items-center justify-center text-[#36516b] hover:border-[#7dd3fc] cursor-pointer">
+                <svg id="weather-refresh-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drink Type Picker -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#587087]">Beverage</h2>
+            <span id="selected-factor-badge" class="text-xs font-medium text-[#0284c7]">100% hydration</span>
+          </div>
+          <div id="drink-type-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Quick Add Presets -->
+        <div>
+          <div class="flex items-center justify-between mb-2 px-0.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#587087]">Quick Add</h2>
+            <button id="open-custom-btn" type="button" class="pressable text-xs font-semibold text-[#0284c7] hover:text-[#0369a1] cursor-pointer">
+              + Custom
+            </button>
+          </div>
+          <div id="presets-grid" class="grid grid-cols-3 gap-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Recent Entries Preview -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-[#0f1f30]">Recent Drinks</h2>
+            <button id="see-all-history" type="button" class="pressable text-xs font-semibold text-[#0284c7] hover:text-[#0369a1] cursor-pointer">
+              See all
+            </button>
+          </div>
+          <div id="recent-list" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: HISTORY -->
+      <section id="view-history" class="space-y-4 hidden">
+        <!-- Summary Bar -->
+        <div class="card p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-[#587087]">Logged hydration</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="history-total" class="text-xl font-bold text-[#0f1f30] tabular-nums">0 ml</span>
+              <span id="history-goal-sub" class="text-xs text-[#587087] tabular-nums">/ 2.5 L</span>
+            </div>
+          </div>
+          <button id="history-add-btn" type="button" class="pressable bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer shadow-sm">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Log drink
+          </button>
+        </div>
+
+        <!-- Filter Pills -->
+        <div id="history-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Breakdown Mini Bar -->
+        <div id="breakdown-card" class="card p-3.5 hidden">
+          <div class="text-xs font-medium text-[#587087] mb-2">Drink mix</div>
+          <div id="breakdown-bar" class="w-full h-2.5 rounded-full overflow-hidden flex bg-[#edf4f9] gap-0.5"></div>
+          <div id="breakdown-legend" class="flex flex-wrap gap-x-3 gap-y-1.5 mt-2.5 text-xs text-[#3b556e]"></div>
+        </div>
+
+        <!-- Full Log List -->
+        <div id="history-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: SETTINGS -->
+      <section id="view-settings" class="space-y-4 hidden">
+        <!-- Daily Goal Card -->
+        <div class="card p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-[#0f1f30]">Daily Hydration Goal</h2>
+              <p class="text-xs text-[#587087] mt-0.5">Adjust your target intake for each day</p>
+            </div>
+            <div id="settings-goal-display" class="text-base font-bold text-[#0284c7] tabular-nums">2.5 L</div>
+          </div>
+
+          <input id="goal-slider" type="range" class="ocean-range" min="1000" max="5000" step="100" value="2500" />
+
+          <div class="flex flex-wrap gap-2" id="goal-presets">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Reminders & Weather Card -->
+        <div class="card p-4 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-[#0f1f30]">Drink Reminder Timer</h2>
+              <p class="text-xs text-[#587087] mt-0.5">Resets automatically each time you log a drink</p>
+            </div>
+            <button id="toggle-timer" type="button" role="switch" aria-checked="true" class="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 bg-[#0284c7]">
+              <span id="toggle-timer-knob" class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-[#587087]">Base interval</span>
+              <span id="settings-effective-interval" class="text-xs font-semibold text-[#0284c7] tabular-nums">Effective: 50m</span>
+            </div>
+            <div class="flex flex-wrap gap-2" id="interval-presets"></div>
+          </div>
+
+          <div class="border-t border-[#ebf2f8] pt-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-[#0f1f30]">Weather Awareness</div>
+                <div class="text-xs text-[#587087] mt-0.5">Adjust goal & pace from temperature and humidity</div>
+              </div>
+              <button id="toggle-weather" type="button" role="switch" aria-checked="true" class="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 bg-[#0284c7]">
+                <span id="toggle-weather-knob" class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs bg-[#f0f7fc] border border-[#dfeaf3] rounded-xl px-3 py-2">
+              <span id="settings-weather-summary" class="text-[#36516b] truncate">Kampala · 27°C · 66% humidity</span>
+              <span id="settings-weather-source" class="font-semibold text-[#0369a1] shrink-0">Preset</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="use-gps-weather-btn" type="button" class="pressable flex-1 py-2 px-3 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-semibold cursor-pointer">
+                Use live location
+              </button>
+              <button id="refresh-default-weather-btn" type="button" class="pressable py-2 px-3 rounded-xl border border-[#dfeaf3] text-xs font-semibold text-[#36516b] hover:bg-[#f0f7fc] cursor-pointer">
+                Kampala
+              </button>
+            </div>
+
+            <div>
+              <div class="text-xs text-[#587087] mb-1.5">Manual weather presets (offline fallback)</div>
+              <div class="grid grid-cols-4 gap-1.5" id="weather-presets"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences Card -->
+        <div class="card divide-y divide-[#ebf2f8]">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-[#0f1f30]">Appearance</div>
+              <div class="text-xs text-[#587087] mt-0.5">Match your device or pick light/dark</div>
+            </div>
+            <div class="flex bg-[#e8f2f9] p-1 rounded-full shrink-0" role="group" aria-label="Theme preference">
+              <button type="button" data-theme-opt="system" class="theme-btn pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Auto</button>
+              <button type="button" data-theme-opt="light" class="theme-btn pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Light</button>
+              <button type="button" data-theme-opt="dark" class="theme-btn pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Dark</button>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-[#0f1f30]">Display Units</div>
+              <div class="text-xs text-[#587087] mt-0.5">Switch between metric (ml/L) and imperial (oz)</div>
+            </div>
+            <div class="flex bg-[#e8f2f9] p-1 rounded-full shrink-0">
+              <button id="settings-unit-ml" type="button" class="pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">ml</button>
+              <button id="settings-unit-oz" type="button" class="pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">oz</button>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-[#0f1f30]">Hydration Factors</div>
+              <div class="text-xs text-[#587087] mt-0.5">Weight drinks by water content (e.g., coffee 80%)</div>
+            </div>
+            <button id="toggle-factors" type="button" role="switch" aria-checked="true" class="relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 bg-[#0284c7]">
+              <span id="toggle-factors-knob" class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hydration Reference -->
+        <div class="card p-4">
+          <h3 class="text-sm font-semibold text-[#0f1f30] mb-3">Beverage Hydration Factors</h3>
+          <div id="factors-table" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Data Actions -->
+        <div class="card p-4 space-y-2.5">
+          <h3 class="text-sm font-semibold text-[#0f1f30]">Manage Data</h3>
+          <p class="text-xs text-[#587087]">All entries are saved locally in this browser.</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="clear-day-btn" type="button" class="pressable py-2.5 px-3 rounded-xl border border-[#dfeaf3] text-xs font-semibold text-[#36516b] hover:bg-[#f0f7fc] cursor-pointer">
+              Clear current day
+            </button>
+            <button id="reset-demo-btn" type="button" class="pressable py-2.5 px-3 rounded-xl border border-[#fecaca] text-xs font-semibold text-[#dc2626] hover:bg-[#fef2f2] cursor-pointer">
+              Reset sample data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Pill Bottom Navigation (Icon-only) -->
+    <div class="pill-nav-wrap">
+      <nav class="pill-nav" aria-label="Primary navigation">
+        <button type="button" data-tab="today" aria-label="Today" title="Today" class="nav-btn pressable flex items-center justify-center w-14 h-11 rounded-full cursor-pointer">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </button>
+        <button type="button" data-tab="history" aria-label="History" title="History" class="nav-btn pressable flex items-center justify-center w-14 h-11 rounded-full cursor-pointer">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button type="button" data-tab="settings" aria-label="Settings" title="Settings" class="nav-btn pressable flex items-center justify-center w-14 h-11 rounded-full cursor-pointer">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span id="toast-msg" class="text-xs font-medium"></span>
+      <button id="toast-action" type="button" class="text-xs font-bold text-[#7dd3fc] hover:text-white cursor-pointer shrink-0 hidden">Undo</button>
+    </div>
+
+    <!-- Bottom Sheet Backdrop -->
+    <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+    <!-- Bottom Sheet Modal (Add Custom / Edit Entry) -->
+    <div id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle w-10 h-1 rounded-full bg-[#d3e2ee] mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="sheet-title" class="text-base font-semibold text-[#0f1f30]">Add Custom Drink</h3>
+        <button id="sheet-close" type="button" class="pressable w-8 h-8 rounded-full bg-[#f0f7fc] flex items-center justify-center text-[#587087] cursor-pointer" aria-label="Close modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="entry-form" class="space-y-4">
+        <!-- Drink type grid -->
+        <div>
+          <label class="block text-xs font-semibold text-[#587087] mb-2">Drink Type</label>
+          <div id="modal-drink-types" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Amount & Time -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="entry-amount" id="entry-amount-label" class="block text-xs font-semibold text-[#587087] mb-1.5">Amount (ml)</label>
+            <input id="entry-amount" type="number" step="any" min="1" max="5000" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#d6e7f2] bg-[#f8fbfd] text-sm font-semibold text-[#0f1f30] focus:outline-none focus:border-[#0284c7] focus:bg-white tabular-nums" />
+          </div>
+          <div>
+            <label for="entry-time" class="block text-xs font-semibold text-[#587087] mb-1.5">Time</label>
+            <input id="entry-time" type="time" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#d6e7f2] bg-[#f8fbfd] text-sm font-semibold text-[#0f1f30] focus:outline-none focus:border-[#0284c7] focus:bg-white tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Quick step chips inside modal -->
+        <div id="modal-amount-chips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Note -->
+        <div>
+          <label for="entry-note" class="block text-xs font-semibold text-[#587087] mb-1.5">Note (optional)</label>
+          <input id="entry-note" type="text" maxlength="60" placeholder="e.g., After morning run" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d6e7f2] bg-[#f8fbfd] text-sm text-[#0f1f30] placeholder:text-[#8ea5b9] focus:outline-none focus:border-[#0284c7] focus:bg-white" />
+        </div>
+
+        <div id="modal-effective-preview" class="text-xs text-[#0369a1] bg-[#edf7fd] px-3 py-2 rounded-xl flex items-center justify-between">
+          <span>Effective hydration</span>
+          <strong id="modal-effective-val" class="tabular-nums">250 ml</strong>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button id="entry-delete-btn" type="button" class="pressable px-4 py-3 rounded-xl border border-[#fecaca] text-sm font-semibold text-[#dc2626] hover:bg-[#fef2f2] cursor-pointer hidden">
+            Delete
+          </button>
+          <button type="submit" id="entry-save-btn" class="pressable flex-1 py-3 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-sm font-semibold shadow-sm cursor-pointer">
+            Save Drink
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'aquaflow_state_v1';
+      const ML_PER_OZ = 29.5735296;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 94;
+
+      const DRINK_TYPES = [
+        {
+          id: 'water',
+          name: 'Water',
+          factor: 1.0,
+          color: '#0284c7',
+          bg: '#e0f2fe',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+        },
+        {
+          id: 'sparkling',
+          name: 'Sparkling',
+          factor: 1.0,
+          color: '#0ea5e9',
+          bg: '#e0f7ff',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l4.5 4.5a6.36 6.36 0 1 1-9 0z"/><circle cx="10.5" cy="13.5" r="0.8" fill="currentColor"/><circle cx="13.8" cy="11.2" r="0.8" fill="currentColor"/><circle cx="13" cy="15.5" r="0.7" fill="currentColor"/></svg>`
+        },
+        {
+          id: 'tea',
+          name: 'Tea',
+          factor: 0.95,
+          color: '#0d9488',
+          bg: '#ccfbf1',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>`
+        },
+        {
+          id: 'electrolyte',
+          name: 'Electrolyte',
+          factor: 1.1,
+          color: '#0369a1',
+          bg: '#dbeafe',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
+        },
+        {
+          id: 'juice',
+          name: 'Juice',
+          factor: 0.85,
+          color: '#d97706',
+          bg: '#fef3c7',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 6H7l1-6z"/><path d="M6 8h12l-1.5 12a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2L6 8z"/><path d="M12 2v6"/></svg>`
+        },
+        {
+          id: 'coffee',
+          name: 'Coffee',
+          factor: 0.8,
+          color: '#7c4a2d',
+          bg: '#f5e8df',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`
+        }
+      ];
+
+      const QUICK_PRESETS = [
+        {
+          id: 'glass',
+          label: 'Glass',
+          ml: 250,
+          ozLabel: '8 oz',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.6 17a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8L6 3z"/><path d="M6.8 9h10.4"/></svg>`
+        },
+        {
+          id: 'mug',
+          label: 'Mug',
+          ml: 350,
+          ozLabel: '12 oz',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12v10a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7z"/><path d="M16 9h2a3 3 0 0 1 0 6h-2"/></svg>`
+        },
+        {
+          id: 'bottle',
+          label: 'Bottle',
+          ml: 500,
+          ozLabel: '17 oz',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2z"/><path d="M7 12h10"/></svg>`
+        }
+      ];
+
+      function todayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function nowTimeStr() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function uid() {
+        return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      }
+
+      const DEFAULT_LOCATION = { name: 'Kampala', lat: 0.3476, lon: 32.5825 };
+
+      const WEATHER_PRESETS = [
+        { id: 'rain', label: 'Rain', tempC: 22, humidity: 82, condition: 'Light rain', code: 61 },
+        { id: 'cool', label: 'Cool', tempC: 18, humidity: 58, condition: 'Cool & crisp', code: 3 },
+        { id: 'warm', label: 'Warm', tempC: 28, humidity: 65, condition: 'Partly cloudy', code: 2 },
+        { id: 'hot', label: 'Hot', tempC: 34, humidity: 48, condition: 'Hot & sunny', code: 0 }
+      ];
+
+      function defaultWeatherState() {
+        return {
+          autoAdjust: true,
+          source: 'preset',
+          locationName: DEFAULT_LOCATION.name,
+          lat: DEFAULT_LOCATION.lat,
+          lon: DEFAULT_LOCATION.lon,
+          tempC: 22,
+          humidity: 82,
+          condition: 'Light rain',
+          code: 61,
+          updatedAt: Date.now()
+        };
+      }
+
+      function defaultTimerState() {
+        const now = Date.now();
+        const intervalMs = 50 * 60 * 1000;
+        return {
+          enabled: true,
+          baseIntervalMin: 60,
+          intervalMs,
+          lastDrinkAt: now - 12 * 60 * 1000,
+          nextDrinkAt: now + (intervalMs - 12 * 60 * 1000),
+          paused: false,
+          pausedRemainingMs: null,
+          notifiedForTarget: null
+        };
+      }
+
+      function createSeedState() {
+        const today = todayKey(0);
+        const yesterday = todayKey(-1);
+        return {
+          unit: 'ml',
+          goalMl: 2500,
+          useHydrationFactor: true,
+          selectedDrinkType: 'water',
+          theme: 'system',
+          weather: defaultWeatherState(),
+          timer: defaultTimerState(),
+          logsByDate: {
+            [today]: [
+              { id: uid(), type: 'water', amountMl: 300, time: '07:45', note: 'Morning glass' },
+              { id: uid(), type: 'coffee', amountMl: 240, time: '08:30', note: 'Filter coffee' },
+              { id: uid(), type: 'water', amountMl: 500, time: '10:15', note: 'Desk bottle' }
+            ],
+            [yesterday]: [
+              { id: uid(), type: 'water', amountMl: 500, time: '08:00', note: 'Start of day' },
+              { id: uid(), type: 'tea', amountMl: 300, time: '10:40', note: 'Green tea' },
+              { id: uid(), type: 'electrolyte', amountMl: 500, time: '13:15', note: 'Post-workout' },
+              { id: uid(), type: 'sparkling', amountMl: 350, time: '16:20', note: '' },
+              { id: uid(), type: 'water', amountMl: 500, time: '19:45', note: 'Dinner' },
+              { id: uid(), type: 'water', amountMl: 350, time: '21:10', note: '' }
+            ]
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !parsed.logsByDate) return createSeedState();
+          if (!['system', 'light', 'dark'].includes(parsed.theme)) parsed.theme = 'system';
+          parsed.weather = { ...defaultWeatherState(), ...(parsed.weather || {}) };
+          if (parsed.weather.source === 'preset' && parsed.weather.tempC === 27 && parsed.weather.condition === 'Partly cloudy') {
+            parsed.weather = defaultWeatherState();
+          }
+          parsed.timer = { ...defaultTimerState(), ...(parsed.timer || {}) };
+          return parsed;
+        } catch {
+          return createSeedState();
+        }
+      }
+
+      const systemThemeMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function applyTheme(themePref) {
+        const mode = themePref || state.theme || 'system';
+        const resolved = mode === 'system'
+          ? (systemThemeMQ && systemThemeMQ.matches ? 'dark' : 'light')
+          : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+      }
+
+      let state = loadState();
+      let weatherLoading = false;
+
+      function weatherInfoFromCode(code) {
+        if (code === 0) {
+          return {
+            label: 'Clear sky',
+            icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+          };
+        }
+        if (code === 1 || code === 2) {
+          return {
+            label: code === 1 ? 'Mostly clear' : 'Partly cloudy',
+            icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>`
+          };
+        }
+        if (code === 3 || code === 45 || code === 48) {
+          return {
+            label: code === 3 ? 'Overcast' : 'Misty',
+            icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`
+          };
+        }
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+          return {
+            label: 'Rainy',
+            icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>`
+          };
+        }
+        if (code >= 95) {
+          return {
+            label: 'Thunderstorm',
+            icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><path d="m13 11-4 6h6l-4 6"/></svg>`
+          };
+        }
+        return {
+          label: 'Fair',
+          icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`
+        };
+      }
+
+      function getWeatherAdjustment(weather = state.weather) {
+        const tempC = Number(weather.tempC ?? 24);
+        const humidity = Number(weather.humidity ?? 55);
+        let goalPct = 0;
+        let intervalDeltaMin = 0;
+        let tier = 'Mild';
+
+        if (tempC >= 35) {
+          goalPct = 32;
+          intervalDeltaMin = -25;
+          tier = 'Very hot';
+        } else if (tempC >= 30) {
+          goalPct = 22;
+          intervalDeltaMin = -20;
+          tier = 'Hot';
+        } else if (tempC >= 25) {
+          goalPct = 12;
+          intervalDeltaMin = -10;
+          tier = 'Warm';
+        } else if (tempC < 20) {
+          goalPct = 0;
+          intervalDeltaMin = 10;
+          tier = 'Cool';
+        }
+
+        if (humidity >= 75 && tempC >= 25) {
+          goalPct += 5;
+          intervalDeltaMin -= 5;
+        } else if (humidity < 30) {
+          goalPct += 5;
+        }
+
+        return { goalPct, intervalDeltaMin, tier };
+      }
+
+      function effectiveGoalMl() {
+        if (!state.weather || !state.weather.autoAdjust) return state.goalMl;
+        const { goalPct } = getWeatherAdjustment();
+        return Math.round((state.goalMl * (1 + goalPct / 100)) / 50) * 50;
+      }
+
+      function effectiveIntervalMin() {
+        const base = Number(state.timer?.baseIntervalMin || 60);
+        if (!state.weather || !state.weather.autoAdjust) return base;
+        const { intervalDeltaMin } = getWeatherAdjustment();
+        return Math.min(150, Math.max(15, base + intervalDeltaMin));
+      }
+
+      function formatTemp(tempC) {
+        if (state.unit === 'oz') {
+          return `${Math.round((tempC * 9) / 5 + 32)}°F`;
+        }
+        return `${Math.round(tempC)}°C`;
+      }
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) {
+          return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function formatClockTime(epochMs) {
+        if (!epochMs) return '—';
+        const d = new Date(epochMs);
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${m} ${ampm}`;
+      }
+
+      function formatRelativeTime(epochMs) {
+        if (!epochMs) return '—';
+        const diffSec = Math.max(0, Math.floor((Date.now() - epochMs) / 1000));
+        if (diffSec < 60) return 'just now';
+        const mins = Math.floor(diffSec / 60);
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        const remM = mins % 60;
+        return remM > 0 ? `${hrs}h ${remM}m ago` : `${hrs}h ago`;
+      }
+
+      function resetDrinkTimer(lastDrinkEpoch = Date.now(), silent = false) {
+        const intervalMin = effectiveIntervalMin();
+        const intervalMs = intervalMin * 60 * 1000;
+        state.timer.lastDrinkAt = lastDrinkEpoch;
+        state.timer.intervalMs = intervalMs;
+        state.timer.nextDrinkAt = lastDrinkEpoch + intervalMs;
+        state.timer.paused = false;
+        state.timer.pausedRemainingMs = null;
+        state.timer.notifiedForTarget = null;
+        saveState();
+        renderTimerAndWeather();
+        if (!silent) {
+          showToast(`Countdown reset · next drink in ${intervalMin}m`);
+        }
+      }
+
+      function snoozeDrinkTimer(extraMin = 10) {
+        const extraMs = extraMin * 60 * 1000;
+        const now = Date.now();
+        if (state.timer.paused) {
+          state.timer.pausedRemainingMs = (state.timer.pausedRemainingMs || 0) + extraMs;
+        } else {
+          const baseTarget = Math.max(now, state.timer.nextDrinkAt || now);
+          state.timer.nextDrinkAt = baseTarget + extraMs;
+          state.timer.notifiedForTarget = null;
+        }
+        saveState();
+        renderTimerAndWeather();
+        showToast(`Snoozed +${extraMin}m`);
+      }
+
+      function toggleTimerPause() {
+        const now = Date.now();
+        if (!state.timer.paused) {
+          state.timer.pausedRemainingMs = Math.max(0, (state.timer.nextDrinkAt || now) - now);
+          state.timer.paused = true;
+        } else {
+          const rem = typeof state.timer.pausedRemainingMs === 'number'
+            ? state.timer.pausedRemainingMs
+            : effectiveIntervalMin() * 60 * 1000;
+          state.timer.nextDrinkAt = now + rem;
+          state.timer.paused = false;
+          state.timer.pausedRemainingMs = null;
+        }
+        saveState();
+        renderTimerAndWeather();
+      }
+
+      function setWeatherRefreshSpin(active) {
+        weatherLoading = active;
+        const icon = document.getElementById('weather-refresh-icon');
+        if (icon) icon.classList.toggle('animate-spin', active);
+      }
+
+      async function fetchWeatherAt(lat, lon, label, sourceTag, silent = false) {
+        if (weatherLoading) return;
+        setWeatherRefreshSpin(true);
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather API error');
+          const data = await res.json();
+          const cur = data && data.current;
+          if (!cur || typeof cur.temperature_2m !== 'number') throw new Error('Malformed weather payload');
+          const info = weatherInfoFromCode(cur.weather_code);
+          state.weather = {
+            ...state.weather,
+            source: sourceTag,
+            locationName: label,
+            lat,
+            lon,
+            tempC: Math.round(cur.temperature_2m * 10) / 10,
+            humidity: Math.round(cur.relative_humidity_2m ?? 55),
+            condition: info.label,
+            code: cur.weather_code ?? 2,
+            updatedAt: Date.now()
+          };
+          saveState();
+          renderAll();
+          if (!silent) {
+            showToast(`Live weather updated · ${formatTemp(state.weather.tempC)} in ${label}`);
+          }
+        } catch {
+          if (!silent) {
+            showToast('Live weather unavailable — using saved/preset weather');
+          }
+        } finally {
+          setWeatherRefreshSpin(false);
+        }
+      }
+
+      function fetchLiveGpsWeather() {
+        if (!navigator.geolocation) {
+          showToast('Geolocation not supported — refreshing Kampala');
+          fetchWeatherAt(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon, DEFAULT_LOCATION.name, 'live-default');
+          return;
+        }
+        setWeatherRefreshSpin(true);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setWeatherRefreshSpin(false);
+            const { latitude, longitude } = pos.coords;
+            fetchWeatherAt(latitude, longitude, 'Current location', 'live-gps');
+          },
+          () => {
+            setWeatherRefreshSpin(false);
+            showToast('Location denied — fetching Kampala weather');
+            fetchWeatherAt(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon, DEFAULT_LOCATION.name, 'live-default');
+          },
+          { timeout: 7000, maximumAge: 300000 }
+        );
+      }
+
+      function renderTimerAndWeather() {
+        const countdownEl = document.getElementById('timer-countdown');
+        if (!countdownEl) return;
+
+        const dot = document.getElementById('timer-dot');
+        const statusLabel = document.getElementById('timer-status-label');
+        const targetEl = document.getElementById('timer-target-time');
+        const barEl = document.getElementById('timer-progress-bar');
+        const lastEl = document.getElementById('timer-last-drink');
+        const badgeEl = document.getElementById('timer-interval-badge');
+        const pauseIcon = document.getElementById('timer-pause-icon');
+        const timerSection = document.getElementById('timer-section');
+
+        const adj = getWeatherAdjustment();
+        const effIntMin = effectiveIntervalMin();
+        const baseIntMin = Number(state.timer.baseIntervalMin || 60);
+
+        if (!state.timer.enabled) {
+          timerSection.classList.add('opacity-60');
+          statusLabel.textContent = 'Reminders off';
+          countdownEl.textContent = 'Paused';
+          targetEl.textContent = 'Enable in Settings';
+          dot.className = 'w-2 h-2 rounded-full bg-[#94a3b8] shrink-0';
+          barEl.style.width = '0%';
+          lastEl.textContent = `Last drink: ${formatRelativeTime(state.timer.lastDrinkAt)}`;
+          badgeEl.textContent = `${effIntMin}m pace`;
+        } else {
+          timerSection.classList.remove('opacity-60');
+          const now = Date.now();
+          const intervalMs = Math.max(60000, state.timer.intervalMs || effIntMin * 60 * 1000);
+          const remainingMs = state.timer.paused
+            ? Math.max(0, state.timer.pausedRemainingMs ?? 0)
+            : Math.max(0, (state.timer.nextDrinkAt || now) - now);
+          const elapsedPct = Math.min(100, Math.max(0, ((intervalMs - remainingMs) / intervalMs) * 100));
+
+          countdownEl.textContent = formatCountdown(remainingMs);
+          barEl.style.width = `${elapsedPct}%`;
+          lastEl.textContent = `Last drink: ${formatRelativeTime(state.timer.lastDrinkAt)}`;
+          badgeEl.textContent = state.weather.autoAdjust && effIntMin !== baseIntMin
+            ? `${effIntMin}m (${adj.tier.toLowerCase()})`
+            : `${effIntMin}m pace`;
+
+          if (state.timer.paused) {
+            statusLabel.textContent = 'Timer paused';
+            targetEl.textContent = 'tap play to resume';
+            dot.className = 'w-2 h-2 rounded-full bg-[#d97706] shrink-0';
+            barEl.className = 'h-full rounded-full bg-[#d97706] transition-[width] duration-500';
+            pauseIcon.innerHTML = `<polygon points="6 4 20 12 6 20 6 4"/>`;
+          } else if (remainingMs <= 0) {
+            statusLabel.textContent = 'Time to hydrate!';
+            targetEl.textContent = 'log a drink to reset';
+            dot.className = 'w-2 h-2 rounded-full bg-[#0d9488] animate-pulse shrink-0';
+            barEl.className = 'h-full rounded-full bg-[#0d9488] transition-[width] duration-500';
+            pauseIcon.innerHTML = `<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`;
+          } else {
+            statusLabel.textContent = 'Next drink in';
+            targetEl.textContent = `at ${formatClockTime(state.timer.nextDrinkAt)}`;
+            dot.className = 'w-2 h-2 rounded-full bg-[#0284c7] shrink-0';
+            barEl.className = 'h-full rounded-full bg-[#0284c7] transition-[width] duration-500';
+            pauseIcon.innerHTML = `<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`;
+          }
+        }
+
+        // Weather row
+        const info = weatherInfoFromCode(state.weather.code);
+        document.getElementById('weather-icon-wrap').innerHTML = info.icon;
+        document.getElementById('weather-temp').textContent = formatTemp(state.weather.tempC);
+        document.getElementById('weather-cond').textContent = state.weather.condition || info.label;
+        const srcLabel = state.weather.source === 'live-gps'
+          ? 'Live GPS'
+          : state.weather.source === 'live-default'
+            ? 'Live'
+            : 'Preset';
+        document.getElementById('weather-location').textContent = `${state.weather.locationName || 'Kampala'} (${srcLabel})`;
+        document.getElementById('weather-humidity').textContent = `${Math.round(state.weather.humidity ?? 55)}%`;
+
+        const impactEl = document.getElementById('weather-impact-badge');
+        if (!state.weather.autoAdjust) {
+          impactEl.textContent = 'Off';
+        } else if (adj.goalPct > 0) {
+          impactEl.textContent = `+${adj.goalPct}% goal`;
+        } else if (adj.intervalDeltaMin > 0) {
+          impactEl.textContent = `+${adj.intervalDeltaMin}m pace`;
+        } else {
+          impactEl.textContent = 'Normal';
+        }
+      }
+
+      function tickTimer() {
+        if (state.timer.enabled && !state.timer.paused && state.timer.nextDrinkAt) {
+          const remainingMs = state.timer.nextDrinkAt - Date.now();
+          if (remainingMs <= 0 && state.timer.notifiedForTarget !== state.timer.nextDrinkAt) {
+            state.timer.notifiedForTarget = state.timer.nextDrinkAt;
+            saveState();
+            showToast('Time to hydrate! Log a drink to reset the timer.');
+          }
+        }
+        renderTimerAndWeather();
+      }
+      let currentTab = 'today';
+      let activeDateOffset = 0;
+      let historyFilter = 'all';
+      let editingEntryId = null;
+      let modalDrinkType = 'water';
+      let lastGoalReachedKey = null;
+      let toastTimer = null;
+      let pendingUndo = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getDrinkMeta(id) {
+        return DRINK_TYPES.find((t) => t.id === id) || DRINK_TYPES[0];
+      }
+
+      function activeDateKey() {
+        return todayKey(activeDateOffset);
+      }
+
+      function getActiveEntries() {
+        const key = activeDateKey();
+        if (!Array.isArray(state.logsByDate[key])) {
+          state.logsByDate[key] = [];
+        }
+        return state.logsByDate[key];
+      }
+
+      function effectiveMl(entry) {
+        if (!state.useHydrationFactor) return entry.amountMl;
+        const meta = getDrinkMeta(entry.type);
+        return Math.round(entry.amountMl * meta.factor);
+      }
+
+      function mlToOz(ml) {
+        return ml / ML_PER_OZ;
+      }
+
+      function ozToMl(oz) {
+        return Math.round(oz * ML_PER_OZ);
+      }
+
+      function formatVolume(ml, compact = false) {
+        if (state.unit === 'oz') {
+          const oz = mlToOz(ml);
+          const rounded = oz >= 10 ? Math.round(oz) : Math.round(oz * 10) / 10;
+          return `${rounded} oz`;
+        }
+        if (compact && ml >= 1000) {
+          const l = Math.round((ml / 1000) * 100) / 100;
+          return `${l} L`;
+        }
+        return `${Math.round(ml).toLocaleString()} ml`;
+      }
+
+      function formatGoal(ml) {
+        if (state.unit === 'oz') {
+          return `${Math.round(mlToOz(ml))} oz`;
+        }
+        const liters = ml / 1000;
+        return `${liters % 1 === 0 ? liters.toFixed(1) : liters.toFixed(2).replace(/0$/, '')} L`;
+      }
+
+      function formatTime12h(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+        const [hStr, mStr] = hhmm.split(':');
+        let h = parseInt(hStr, 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mStr} ${ampm}`;
+      }
+
+      function showToast(msg, undoCallback = null) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const actionEl = document.getElementById('toast-action');
+        msgEl.textContent = msg;
+        pendingUndo = undoCallback;
+        if (undoCallback) {
+          actionEl.classList.remove('hidden');
+        } else {
+          actionEl.classList.add('hidden');
+        }
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+          pendingUndo = null;
+        }, 3800);
+      }
+
+      function renderHeaderAndDate() {
+        const mlBtn = document.getElementById('unit-ml');
+        const ozBtn = document.getElementById('unit-oz');
+        const activeClass = 'bg-[#0284c7] text-white shadow-sm';
+        const idleClass = 'text-[#486580] hover:text-[#0f1f30]';
+
+        mlBtn.className = `pressable px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${state.unit === 'ml' ? activeClass : idleClass}`;
+        ozBtn.className = `pressable px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${state.unit === 'oz' ? activeClass : idleClass}`;
+
+        const sMl = document.getElementById('settings-unit-ml');
+        const sOz = document.getElementById('settings-unit-oz');
+        sMl.className = `pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${state.unit === 'ml' ? activeClass : idleClass}`;
+        sOz.className = `pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${state.unit === 'oz' ? activeClass : idleClass}`;
+
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + activeDateOffset);
+
+        const titleEl = document.getElementById('date-title');
+        const subEl = document.getElementById('date-subtitle');
+        if (activeDateOffset === 0) {
+          titleEl.textContent = 'Today';
+        } else if (activeDateOffset === -1) {
+          titleEl.textContent = 'Yesterday';
+        } else {
+          titleEl.textContent = d.toLocaleDateString(undefined, { weekday: 'long' });
+        }
+        subEl.textContent = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('next-day').disabled = activeDateOffset >= 0;
+      }
+
+      function computeDayStats() {
+        const entries = getActiveEntries();
+        let raw = 0;
+        let eff = 0;
+        for (const e of entries) {
+          raw += e.amountMl;
+          eff += effectiveMl(e);
+        }
+        const goal = effectiveGoalMl();
+        const pct = goal > 0 ? Math.round((eff / goal) * 100) : 0;
+        const clampedPct = Math.min(100, Math.max(0, pct));
+        const remaining = Math.max(0, goal - eff);
+        return { entries, raw, eff, pct, clampedPct, remaining, goal };
+      }
+
+      function renderToday() {
+        const { entries, raw, eff, pct, clampedPct, remaining, goal } = computeDayStats();
+
+        // Progress ring
+        const ring = document.getElementById('progress-ring-circle');
+        ring.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+        ring.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - clampedPct / 100)}`;
+
+        // Water orb level (keep slight cap so text remains super crisp)
+        const fillEl = document.getElementById('water-orb-fill');
+        const visualLevel = Math.min(92, Math.max(0, clampedPct * 0.88));
+        fillEl.style.height = `${visualLevel}%`;
+
+        document.getElementById('ring-percent').textContent = `${pct}%`;
+        document.getElementById('ring-consumed').textContent = formatVolume(eff);
+        document.getElementById('ring-goal').textContent = `of ${formatGoal(goal)}`;
+        document.getElementById('stat-remaining').textContent = remaining === 0 ? 'Goal met!' : formatVolume(remaining);
+        document.getElementById('stat-remaining').className = `text-sm font-semibold mt-0.5 tabular-nums ${remaining === 0 ? 'text-[#0d9488]' : 'text-[#0f1f30]'}`;
+        document.getElementById('stat-count').textContent = String(entries.length);
+        document.getElementById('stat-raw').textContent = formatVolume(raw, true);
+
+        const noteEl = document.getElementById('hydration-note');
+        if (state.useHydrationFactor && raw !== eff && entries.length > 0) {
+          const diff = eff - raw;
+          noteEl.textContent = `Hydration-adjusted: ${diff > 0 ? '+' : ''}${formatVolume(diff)} vs raw volume`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+
+        // Goal celebration pulse once per day when crossing 100%
+        const key = activeDateKey();
+        if (pct >= 100 && lastGoalReachedKey === `${key}_trigger`) {
+          const wrap = document.getElementById('ring-wrapper');
+          wrap.classList.remove('goal-reached');
+          void wrap.offsetWidth;
+          wrap.classList.add('goal-reached');
+          lastGoalReachedKey = `${key}_done`;
+        }
+
+        // Drink type strip
+        const strip = document.getElementById('drink-type-strip');
+        strip.innerHTML = DRINK_TYPES.map((dt) => {
+          const active = state.selectedDrinkType === dt.id;
+          return `
+            <button
+              type="button"
+              data-select-type="${dt.id}"
+              class="pressable shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl border text-xs font-semibold cursor-pointer ${
+                active
+                  ? 'bg-[#0284c7] border-[#0284c7] text-white shadow-sm'
+                  : 'bg-white border-[#dfeaf3] text-[#36516b] hover:border-[#7dd3fc]'
+              }"
+            >
+              <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${active ? 'rgba(255,255,255,0.2)' : dt.bg}; color:${active ? '#ffffff' : dt.color};">
+                ${dt.icon}
+              </span>
+              <span>${dt.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const selMeta = getDrinkMeta(state.selectedDrinkType);
+        const factorBadge = document.getElementById('selected-factor-badge');
+        factorBadge.textContent = state.useHydrationFactor
+          ? `${Math.round(selMeta.factor * 100)}% hydration`
+          : '100% (factors off)';
+
+        // Quick Add Presets
+        const presetsGrid = document.getElementById('presets-grid');
+        presetsGrid.innerHTML = QUICK_PRESETS.map((p) => {
+          const volLabel = state.unit === 'oz' ? p.ozLabel : `${p.ml} ml`;
+          return `
+            <button
+              type="button"
+              data-quick-ml="${p.ml}"
+              class="card pressable py-3.5 px-2 flex flex-col items-center gap-1.5 hover:border-[#38bdf8] hover:bg-[#f4fafe] cursor-pointer"
+            >
+              <span class="w-9 h-9 rounded-2xl flex items-center justify-center" style="background:${selMeta.bg}; color:${selMeta.color};">
+                ${p.icon}
+              </span>
+              <span class="text-xs font-semibold text-[#0f1f30]">${p.label}</span>
+              <span class="text-xs font-medium text-[#0284c7] tabular-nums">+${volLabel}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Recent Entries (top 3 newest)
+        const recentEl = document.getElementById('recent-list');
+        const sorted = [...entries].sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+        if (sorted.length === 0) {
+          recentEl.innerHTML = `
+            <div class="text-center py-6 text-xs text-[#647b91]">
+              No drinks logged yet. Tap a quick-add button above to start!
+            </div>
+          `;
+        } else {
+          recentEl.innerHTML = sorted.slice(0, 3).map((e) => renderEntryRow(e, true)).join('');
+        }
+      }
+
+      function renderEntryRow(entry, compact = false) {
+        const meta = getDrinkMeta(entry.type);
+        const eff = effectiveMl(entry);
+        const showEff = state.useHydrationFactor && eff !== entry.amountMl;
+        const notePart = entry.note ? ` · ${escapeHtml(entry.note)}` : '';
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#f7fbfe] border border-[#e7f0f7] hover:border-[#cce4f5] transition-colors">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:${meta.bg}; color:${meta.color};">
+              ${meta.icon}
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-semibold text-[#0f1f30] truncate">${meta.name}</span>
+                <span class="text-xs text-[#587087] shrink-0 tabular-nums">${formatTime12h(entry.time)}</span>
+              </div>
+              <div class="text-xs text-[#587087] truncate">
+                ${showEff ? `Counts as ${formatVolume(eff)}` : 'Full hydration'}${notePart}
+              </div>
+            </div>
+            <div class="text-right shrink-0 flex items-center gap-1.5">
+              <span class="text-sm font-bold text-[#0f1f30] tabular-nums mr-0.5">${formatVolume(entry.amountMl)}</span>
+              <button type="button" data-edit-id="${entry.id}" class="pressable w-7 h-7 rounded-lg bg-white border border-[#dfeaf3] flex items-center justify-center text-[#587087] hover:text-[#0284c7] hover:border-[#7dd3fc] cursor-pointer" aria-label="Edit entry">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              ${compact ? '' : `
+              <button type="button" data-delete-id="${entry.id}" class="pressable w-7 h-7 rounded-lg bg-white border border-[#dfeaf3] flex items-center justify-center text-[#587087] hover:text-[#dc2626] hover:border-[#fecaca] cursor-pointer" aria-label="Delete entry">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </button>`}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHistory() {
+        const { entries, eff, goal } = computeDayStats();
+        document.getElementById('history-total').textContent = formatVolume(eff);
+        document.getElementById('history-goal-sub').textContent = `/ ${formatGoal(goal)}`;
+
+        // Filter pills
+        const filtersEl = document.getElementById('history-filters');
+        const usedTypes = new Set(entries.map((e) => e.type));
+        const pills = [{ id: 'all', name: `All (${entries.length})` }];
+        DRINK_TYPES.forEach((dt) => {
+          const cnt = entries.filter((e) => e.type === dt.id).length;
+          if (cnt > 0) pills.push({ id: dt.id, name: `${dt.name} (${cnt})` });
+        });
+        if (historyFilter !== 'all' && !usedTypes.has(historyFilter)) {
+          historyFilter = 'all';
+        }
+        filtersEl.innerHTML = pills.map((p) => {
+          const active = historyFilter === p.id;
+          return `
+            <button type="button" data-filter="${p.id}" class="pressable shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+              active
+                ? 'bg-[#0284c7] border-[#0284c7] text-white'
+                : 'bg-white border-[#dfeaf3] text-[#4b6781] hover:border-[#7dd3fc]'
+            }">${p.name}</button>
+          `;
+        }).join('');
+
+        // Breakdown bar
+        const breakdownCard = document.getElementById('breakdown-card');
+        if (entries.length === 0) {
+          breakdownCard.classList.add('hidden');
+        } else {
+          breakdownCard.classList.remove('hidden');
+          const totalsByType = {};
+          let totalRaw = 0;
+          entries.forEach((e) => {
+            totalsByType[e.type] = (totalsByType[e.type] || 0) + e.amountMl;
+            totalRaw += e.amountMl;
+          });
+          const sortedMix = Object.entries(totalsByType).sort((a, b) => b[1] - a[1]);
+          document.getElementById('breakdown-bar').innerHTML = sortedMix.map(([type, vol]) => {
+            const meta = getDrinkMeta(type);
+            const pct = (vol / totalRaw) * 100;
+            return `<div style="width:${pct}%; background:${meta.color};" title="${meta.name}: ${formatVolume(vol)}"></div>`;
+          }).join('');
+          document.getElementById('breakdown-legend').innerHTML = sortedMix.map(([type, vol]) => {
+            const meta = getDrinkMeta(type);
+            return `
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.color};"></span>
+                <span>${meta.name}</span>
+                <span class="font-semibold text-[#0f1f30] tabular-nums">${formatVolume(vol, true)}</span>
+              </span>
+            `;
+          }).join('');
+        }
+
+        // List
+        const listEl = document.getElementById('history-list');
+        const filtered = entries
+          .filter((e) => historyFilter === 'all' || e.type === historyFilter)
+          .sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="card p-8 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-[#e6f3fb] text-[#0284c7] flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <div class="text-sm font-semibold text-[#0f1f30]">No entries for this day</div>
+              <p class="text-xs text-[#587087] mt-1">Log a drink to build your hydration history.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = `
+            <div class="card p-3 space-y-2">
+              ${filtered.map((e) => renderEntryRow(e, false)).join('')}
+            </div>
+          `;
+        }
+      }
+
+      function renderSettings() {
+        document.getElementById('settings-goal-display').textContent = formatGoal(state.goalMl);
+        const slider = document.getElementById('goal-slider');
+        slider.value = String(state.goalMl);
+
+        const goalPresets = [2000, 2500, 3000, 3500];
+        document.getElementById('goal-presets').innerHTML = goalPresets.map((ml) => {
+          const active = Math.abs(state.goalMl - ml) < 10;
+          return `
+            <button type="button" data-goal-ml="${ml}" class="pressable px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer tabular-nums ${
+              active
+                ? 'bg-[#0284c7] border-[#0284c7] text-white'
+                : 'bg-[#f8fbfd] border-[#dfeaf3] text-[#36516b] hover:border-[#7dd3fc]'
+            }">${formatGoal(ml)}</button>
+          `;
+        }).join('');
+
+        const tBtn = document.getElementById('toggle-timer');
+        const tKnob = document.getElementById('toggle-timer-knob');
+        if (tBtn && tKnob) {
+          tBtn.setAttribute('aria-checked', String(state.timer.enabled));
+          tBtn.className = `relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${state.timer.enabled ? 'bg-[#0284c7]' : 'bg-[#cbd8e4]'}`;
+          tKnob.className = `block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.timer.enabled ? 'translate-x-5' : 'translate-x-0.5'}`;
+        }
+
+        const intervalOptions = [30, 45, 60, 90, 120];
+        document.getElementById('settings-effective-interval').textContent = `Effective: ${effectiveIntervalMin()}m`;
+        document.getElementById('interval-presets').innerHTML = intervalOptions.map((mins) => {
+          const active = Number(state.timer.baseIntervalMin) === mins;
+          return `
+            <button type="button" data-interval-min="${mins}" class="pressable px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer tabular-nums ${
+              active
+                ? 'bg-[#0284c7] border-[#0284c7] text-white'
+                : 'bg-[#f8fbfd] border-[#dfeaf3] text-[#36516b] hover:border-[#7dd3fc]'
+            }">${mins}m</button>
+          `;
+        }).join('');
+
+        const wBtn = document.getElementById('toggle-weather');
+        const wKnob = document.getElementById('toggle-weather-knob');
+        if (wBtn && wKnob) {
+          wBtn.setAttribute('aria-checked', String(state.weather.autoAdjust));
+          wBtn.className = `relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${state.weather.autoAdjust ? 'bg-[#0284c7]' : 'bg-[#cbd8e4]'}`;
+          wKnob.className = `block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.weather.autoAdjust ? 'translate-x-5' : 'translate-x-0.5'}`;
+        }
+
+        document.getElementById('settings-weather-summary').textContent =
+          `${state.weather.locationName || 'Kampala'} · ${formatTemp(state.weather.tempC)} · ${Math.round(state.weather.humidity ?? 55)}% humidity`;
+        const srcMap = {
+          'live-gps': 'Live GPS',
+          'live-default': 'Live',
+          'preset': 'Preset'
+        };
+        document.getElementById('settings-weather-source').textContent = srcMap[state.weather.source] || 'Preset';
+
+        document.getElementById('weather-presets').innerHTML = WEATHER_PRESETS.map((p) => {
+          const active = state.weather.source === 'preset' && Math.round(state.weather.tempC) === p.tempC;
+          return `
+            <button type="button" data-weather-preset="${p.id}" class="pressable py-2 px-1 rounded-xl border text-center cursor-pointer ${
+              active
+                ? 'bg-[#e0f2fe] border-[#0284c7] text-[#0369a1]'
+                : 'bg-[#f8fbfd] border-[#dfeaf3] text-[#36516b] hover:border-[#7dd3fc]'
+            }">
+              <div class="text-xs font-semibold">${p.label}</div>
+              <div class="text-xs opacity-80 tabular-nums">${formatTemp(p.tempC)}</div>
+            </button>
+          `;
+        }).join('');
+
+        const currentTheme = state.theme || 'system';
+        document.querySelectorAll('.theme-btn').forEach((btn) => {
+          const isActive = btn.dataset.themeOpt === currentTheme;
+          btn.className = `theme-btn pressable px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+            isActive
+              ? 'bg-[#0284c7] text-white shadow-sm'
+              : 'text-[#486580] hover:text-[#0f1f30]'
+          }`;
+        });
+
+        const toggleBtn = document.getElementById('toggle-factors');
+        const knob = document.getElementById('toggle-factors-knob');
+        toggleBtn.setAttribute('aria-checked', String(state.useHydrationFactor));
+        toggleBtn.className = `relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${state.useHydrationFactor ? 'bg-[#0284c7]' : 'bg-[#cbd8e4]'}`;
+        knob.className = `block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.useHydrationFactor ? 'translate-x-5' : 'translate-x-0.5'}`;
+
+        document.getElementById('factors-table').innerHTML = DRINK_TYPES.map((dt) => `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:${dt.bg}; color:${dt.color};">
+                ${dt.icon}
+              </span>
+              <span class="font-medium text-[#0f1f30]">${dt.name}</span>
+            </div>
+            <span class="font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#f0f7fc] text-[#0369a1]">${Math.round(dt.factor * 100)}%</span>
+          </div>
+        `).join('');
+      }
+
+      const TAB_ORDER = ['today', 'history', 'settings'];
+
+      function renderTabs(direction = 0) {
+        const views = {
+          today: document.getElementById('view-today'),
+          history: document.getElementById('view-history'),
+          settings: document.getElementById('view-settings')
+        };
+
+        Object.entries(views).forEach(([tab, el]) => {
+          el.classList.remove('slide-from-right', 'slide-from-left');
+          const isCurrent = tab === currentTab;
+          el.classList.toggle('hidden', !isCurrent);
+          if (isCurrent && direction !== 0) {
+            void el.offsetWidth;
+            el.classList.add(direction > 0 ? 'slide-from-right' : 'slide-from-left');
+          }
+        });
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === currentTab;
+          btn.className = `nav-btn pressable flex items-center justify-center w-14 h-11 rounded-full cursor-pointer ${
+            isActive
+              ? 'bg-[#0284c7] text-white shadow-sm'
+              : 'text-[#5b748b] hover:text-[#0f1f30] hover:bg-[#f0f7fc]'
+          }`;
+          btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+        });
+      }
+
+      function switchTab(targetTab) {
+        if (targetTab === currentTab) return;
+        const fromIdx = TAB_ORDER.indexOf(currentTab);
+        const toIdx = TAB_ORDER.indexOf(targetTab);
+        const direction = toIdx >= fromIdx ? 1 : -1;
+        currentTab = targetTab;
+        renderTabs(direction);
+        document.getElementById('main-scroll').scrollTop = 0;
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeaderAndDate();
+        renderTabs();
+        renderToday();
+        renderTimerAndWeather();
+        renderHistory();
+        renderSettings();
+      }
+
+      function addDrink(type, amountMl, time = nowTimeStr(), note = '') {
+        const { eff: beforeEff, goal: activeGoal } = computeDayStats();
+        const prevTimerSnapshot = { ...state.timer };
+        const entry = { id: uid(), type, amountMl: Math.round(amountMl), time, note: note.trim() };
+        const entries = getActiveEntries();
+        entries.push(entry);
+        const afterEff = computeDayStats().eff;
+        if (beforeEff < activeGoal && afterEff >= activeGoal) {
+          lastGoalReachedKey = `${activeDateKey()}_trigger`;
+        }
+        const didResetTimer = activeDateOffset === 0 && state.timer.enabled;
+        if (didResetTimer) {
+          resetDrinkTimer(Date.now(), true);
+        }
+        saveState();
+        renderAll();
+        const meta = getDrinkMeta(type);
+        const timerSuffix = didResetTimer ? ` · timer reset (${effectiveIntervalMin()}m)` : '';
+        showToast(`Added ${formatVolume(entry.amountMl)} ${meta.name}${timerSuffix}`, () => {
+          const list = getActiveEntries();
+          const idx = list.findIndex((x) => x.id === entry.id);
+          if (idx !== -1) {
+            list.splice(idx, 1);
+            if (didResetTimer) {
+              state.timer = prevTimerSnapshot;
+            }
+            saveState();
+            renderAll();
+          }
+        });
+      }
+
+      function deleteEntry(id) {
+        const list = getActiveEntries();
+        const idx = list.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [removed] = list.splice(idx, 1);
+        saveState();
+        renderAll();
+        const meta = getDrinkMeta(removed.type);
+        showToast(`Removed ${formatVolume(removed.amountMl)} ${meta.name}`, () => {
+          getActiveEntries().push(removed);
+          saveState();
+          renderAll();
+        });
+      }
+
+      // Modal logic
+      function openEntryModal(entry = null) {
+        editingEntryId = entry ? entry.id : null;
+        modalDrinkType = entry ? entry.type : state.selectedDrinkType;
+
+        document.getElementById('sheet-title').textContent = entry ? 'Edit Drink' : 'Add Custom Drink';
+        document.getElementById('entry-delete-btn').classList.toggle('hidden', !entry);
+        document.getElementById('entry-save-btn').textContent = entry ? 'Save Changes' : 'Add Drink';
+
+        const defaultMl = entry ? entry.amountMl : 300;
+        const inputAmt = state.unit === 'oz' ? Math.round(mlToOz(defaultMl) * 10) / 10 : defaultMl;
+        document.getElementById('entry-amount-label').textContent = `Amount (${state.unit})`;
+        document.getElementById('entry-amount').value = String(inputAmt);
+        document.getElementById('entry-time').value = entry ? entry.time : nowTimeStr();
+        document.getElementById('entry-note').value = entry ? (entry.note || '') : '';
+
+        renderModalDrinkTypes();
+        renderModalAmountChips();
+        updateModalEffectivePreview();
+
+        document.getElementById('sheet-backdrop').classList.add('open');
+        document.getElementById('sheet-panel').classList.add('open');
+      }
+
+      function closeEntryModal() {
+        document.getElementById('sheet-backdrop').classList.remove('open');
+        document.getElementById('sheet-panel').classList.remove('open');
+        editingEntryId = null;
+      }
+
+      function renderModalDrinkTypes() {
+        document.getElementById('modal-drink-types').innerHTML = DRINK_TYPES.map((dt) => {
+          const active = modalDrinkType === dt.id;
+          return `
+            <button type="button" data-modal-type="${dt.id}" class="pressable flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
+              active
+                ? 'bg-[#e0f2fe] border-[#0284c7] text-[#0369a1]'
+                : 'bg-[#f8fbfd] border-[#dfeaf3] text-[#4b6781]'
+            }">
+              <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style="color:${dt.color};">${dt.icon}</span>
+              <span class="truncate">${dt.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderModalAmountChips() {
+        const chips = state.unit === 'oz' ? [6, 8, 12, 16, 20, 24] : [150, 250, 350, 500, 750, 1000];
+        document.getElementById('modal-amount-chips').innerHTML = chips.map((v) => `
+          <button type="button" data-chip-val="${v}" class="pressable px-2.5 py-1 rounded-full bg-[#f0f7fc] border border-[#dcebf5] text-xs font-semibold text-[#0369a1] hover:bg-[#e0f2fe] cursor-pointer tabular-nums">
+            ${v} ${state.unit}
+          </button>
+        `).join('');
+      }
+
+      function updateModalEffectivePreview() {
+        const rawInput = parseFloat(document.getElementById('entry-amount').value);
+        const preview = document.getElementById('modal-effective-preview');
+        const valEl = document.getElementById('modal-effective-val');
+        if (isNaN(rawInput) || rawInput <= 0) {
+          preview.classList.add('hidden');
+          return;
+        }
+        const ml = state.unit === 'oz' ? ozToMl(rawInput) : Math.round(rawInput);
+        const meta = getDrinkMeta(modalDrinkType);
+        const eff = state.useHydrationFactor ? Math.round(ml * meta.factor) : ml;
+        preview.classList.remove('hidden');
+        valEl.textContent = `${formatVolume(eff)}${state.useHydrationFactor ? ` (${Math.round(meta.factor * 100)}%)` : ''}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      // Event Listeners
+      document.getElementById('unit-ml').addEventListener('click', () => {
+        if (state.unit !== 'ml') { state.unit = 'ml'; saveState(); renderAll(); }
+      });
+      document.getElementById('unit-oz').addEventListener('click', () => {
+        if (state.unit !== 'oz') { state.unit = 'oz'; saveState(); renderAll(); }
+      });
+      document.getElementById('settings-unit-ml').addEventListener('click', () => {
+        if (state.unit !== 'ml') { state.unit = 'ml'; saveState(); renderAll(); }
+      });
+      document.getElementById('settings-unit-oz').addEventListener('click', () => {
+        if (state.unit !== 'oz') { state.unit = 'oz'; saveState(); renderAll(); }
+      });
+
+      document.getElementById('prev-day').addEventListener('click', () => {
+        activeDateOffset -= 1;
+        renderAll();
+      });
+      document.getElementById('next-day').addEventListener('click', () => {
+        if (activeDateOffset < 0) {
+          activeDateOffset += 1;
+          renderAll();
+        }
+      });
+      document.getElementById('date-label-btn').addEventListener('click', () => {
+        if (activeDateOffset !== 0) {
+          activeDateOffset = 0;
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      document.getElementById('see-all-history').addEventListener('click', () => {
+        switchTab('history');
+      });
+
+      document.getElementById('open-custom-btn').addEventListener('click', () => openEntryModal(null));
+      document.getElementById('history-add-btn').addEventListener('click', () => openEntryModal(null));
+      document.getElementById('sheet-close').addEventListener('click', closeEntryModal);
+      document.getElementById('sheet-backdrop').addEventListener('click', closeEntryModal);
+      document.getElementById('toast-action').addEventListener('click', () => {
+        if (typeof pendingUndo === 'function') {
+          pendingUndo();
+          pendingUndo = null;
+        }
+        document.getElementById('toast').classList.remove('show');
+      });
+
+      // Delegated clicks inside main app
+      document.getElementById('main-scroll').addEventListener('click', (ev) => {
+        const typeBtn = ev.target.closest('[data-select-type]');
+        if (typeBtn) {
+          state.selectedDrinkType = typeBtn.dataset.selectType;
+          saveState();
+          renderToday();
+          return;
+        }
+        const quickBtn = ev.target.closest('[data-quick-ml]');
+        if (quickBtn) {
+          const ml = parseInt(quickBtn.dataset.quickMl, 10);
+          addDrink(state.selectedDrinkType, ml);
+          return;
+        }
+        const editBtn = ev.target.closest('[data-edit-id]');
+        if (editBtn) {
+          const id = editBtn.dataset.editId;
+          const found = getActiveEntries().find((x) => x.id === id);
+          if (found) openEntryModal(found);
+          return;
+        }
+        const delBtn = ev.target.closest('[data-delete-id]');
+        if (delBtn) {
+          deleteEntry(delBtn.dataset.deleteId);
+          return;
+        }
+        const filterBtn = ev.target.closest('[data-filter]');
+        if (filterBtn) {
+          historyFilter = filterBtn.dataset.filter;
+          renderHistory();
+          return;
+        }
+        const goalBtn = ev.target.closest('[data-goal-ml]');
+        if (goalBtn) {
+          state.goalMl = parseInt(goalBtn.dataset.goalMl, 10);
+          saveState();
+          renderAll();
+          showToast(`Daily goal updated to ${formatGoal(state.goalMl)}`);
+        }
+      });
+
+      // Settings controls
+      document.getElementById('goal-slider').addEventListener('input', (ev) => {
+        state.goalMl = parseInt(ev.target.value, 10);
+        document.getElementById('settings-goal-display').textContent = formatGoal(state.goalMl);
+        renderToday();
+        renderHistory();
+      });
+      document.getElementById('goal-slider').addEventListener('change', () => {
+        saveState();
+        renderSettings();
+      });
+
+      document.getElementById('toggle-factors').addEventListener('click', () => {
+        state.useHydrationFactor = !state.useHydrationFactor;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('clear-day-btn').addEventListener('click', () => {
+        const key = activeDateKey();
+        const backup = [...getActiveEntries()];
+        if (backup.length === 0) return;
+        state.logsByDate[key] = [];
+        saveState();
+        renderAll();
+        showToast('Cleared drinks for this day', () => {
+          state.logsByDate[key] = backup;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        state = createSeedState();
+        activeDateOffset = 0;
+        historyFilter = 'all';
+        saveState();
+        renderAll();
+        showToast('Sample data restored');
+      });
+
+      // Modal events
+      document.getElementById('modal-drink-types').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-modal-type]');
+        if (!btn) return;
+        modalDrinkType = btn.dataset.modalType;
+        renderModalDrinkTypes();
+        updateModalEffectivePreview();
+      });
+
+      document.getElementById('modal-amount-chips').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-chip-val]');
+        if (!btn) return;
+        document.getElementById('entry-amount').value = btn.dataset.chipVal;
+        updateModalEffectivePreview();
+      });
+
+      document.getElementById('entry-amount').addEventListener('input', updateModalEffectivePreview);
+
+      document.getElementById('entry-delete-btn').addEventListener('click', () => {
+        if (!editingEntryId) return;
+        const id = editingEntryId;
+        closeEntryModal();
+        deleteEntry(id);
+      });
+
+      document.getElementById('entry-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const val = parseFloat(document.getElementById('entry-amount').value);
+        if (isNaN(val) || val <= 0) return;
+        const amountMl = state.unit === 'oz' ? ozToMl(val) : Math.round(val);
+        const time = document.getElementById('entry-time').value || nowTimeStr();
+        const note = document.getElementById('entry-note').value || '';
+
+        if (editingEntryId) {
+          const entry = getActiveEntries().find((x) => x.id === editingEntryId);
+          if (entry) {
+            entry.type = modalDrinkType;
+            entry.amountMl = amountMl;
+            entry.time = time;
+            entry.note = note.trim();
+            saveState();
+            renderAll();
+            showToast('Drink updated');
+          }
+          closeEntryModal();
+        } else {
+          state.selectedDrinkType = modalDrinkType;
+          closeEntryModal();
+          addDrink(modalDrinkType, amountMl, time, note);
+        }
+      });
+
+      function resolveTheme(mode) {
+        return mode === 'system'
+          ? (systemThemeMQ && systemThemeMQ.matches ? 'dark' : 'light')
+          : mode;
+      }
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          const nextMode = btn.dataset.themeOpt;
+          const prevResolved = document.documentElement.getAttribute('data-theme');
+          const nextResolved = resolveTheme(nextMode);
+
+          const update = () => {
+            state.theme = nextMode;
+            saveState();
+            applyTheme(nextMode);
+            renderSettings();
+          };
+
+          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!document.startViewTransition || prefersReduced || prevResolved === nextResolved) {
+            update();
+            return;
+          }
+
+          const rect = btn.getBoundingClientRect();
+          const x = ev.clientX && ev.clientX > 0 ? ev.clientX : rect.left + rect.width / 2;
+          const y = ev.clientY && ev.clientY > 0 ? ev.clientY : rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          const transition = document.startViewTransition(() => {
+            update();
+          });
+
+          transition.ready.then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`
+                ]
+              },
+              {
+                duration: 480,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          }).catch(() => {});
+        });
+      });
+
+      if (systemThemeMQ && typeof systemThemeMQ.addEventListener === 'function') {
+        systemThemeMQ.addEventListener('change', () => {
+          if ((state.theme || 'system') === 'system') applyTheme();
+        });
+      }
+
+      // Timer controls (Today card)
+      document.getElementById('timer-snooze-btn').addEventListener('click', () => snoozeDrinkTimer(10));
+      document.getElementById('timer-pause-btn').addEventListener('click', toggleTimerPause);
+      document.getElementById('timer-reset-btn').addEventListener('click', () => resetDrinkTimer(Date.now(), false));
+
+      // Weather refresh (Today card)
+      document.getElementById('weather-refresh-btn').addEventListener('click', () => {
+        fetchWeatherAt(
+          state.weather.lat ?? DEFAULT_LOCATION.lat,
+          state.weather.lon ?? DEFAULT_LOCATION.lon,
+          state.weather.locationName || DEFAULT_LOCATION.name,
+          state.weather.source === 'live-gps' ? 'live-gps' : 'live-default'
+        );
+      });
+
+      // Settings: reminder & weather toggles
+      document.getElementById('toggle-timer').addEventListener('click', () => {
+        state.timer.enabled = !state.timer.enabled;
+        if (state.timer.enabled && (!state.timer.nextDrinkAt || state.timer.nextDrinkAt < Date.now())) {
+          resetDrinkTimer(Date.now(), true);
+        }
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('toggle-weather').addEventListener('click', () => {
+        state.weather.autoAdjust = !state.weather.autoAdjust;
+        saveState();
+        renderAll();
+        showToast(state.weather.autoAdjust ? 'Weather adjustments enabled' : 'Weather adjustments disabled');
+      });
+
+      document.getElementById('use-gps-weather-btn').addEventListener('click', fetchLiveGpsWeather);
+
+      document.getElementById('refresh-default-weather-btn').addEventListener('click', () => {
+        fetchWeatherAt(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon, DEFAULT_LOCATION.name, 'live-default');
+      });
+
+      document.getElementById('interval-presets').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-interval-min]');
+        if (!btn) return;
+        state.timer.baseIntervalMin = parseInt(btn.dataset.intervalMin, 10);
+        resetDrinkTimer(Date.now(), true);
+        saveState();
+        renderAll();
+        showToast(`Reminder pace updated · effective ${effectiveIntervalMin()}m`);
+      });
+
+      document.getElementById('weather-presets').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-weather-preset]');
+        if (!btn) return;
+        const preset = WEATHER_PRESETS.find((p) => p.id === btn.dataset.weatherPreset);
+        if (!preset) return;
+        state.weather = {
+          ...state.weather,
+          source: 'preset',
+          tempC: preset.tempC,
+          humidity: preset.humidity,
+          condition: preset.condition,
+          code: preset.code,
+          updatedAt: Date.now()
+        };
+        saveState();
+        renderAll();
+        showToast(`Weather preset: ${preset.label} (${formatTemp(preset.tempC)})`);
+      });
+
+      // Keep countdown accurate when app returns from background
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) tickTimer();
+      });
+
+      // Init
+      renderAll();
+      setInterval(tickTimer, 1000);
+      fetchWeatherAt(
+        state.weather.lat ?? DEFAULT_LOCATION.lat,
+        state.weather.lon ?? DEFAULT_LOCATION.lon,
+        state.weather.locationName || DEFAULT_LOCATION.name,
+        state.weather.source === 'live-gps' ? 'live-gps' : 'live-default',
+        true
+      );
+    })();
+  </script>
+</body>
+</html>
