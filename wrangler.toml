@@ -1,0 +1,22 @@
+name = "aquaflow"
+main = "src/worker.ts"
+compatibility_date = "2026-08-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+FIREBASE_PROJECT_ID = "supple-virtue-zggh3"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Recommended: Connect PostgreSQL (Cloud SQL public/TLS endpoint, Neon, Supabase, etc.)
+# via Cloudflare Hyperdrive, then uncomment and replace the ID below:
+#
+# [[hyperdrive]]
+# binding = "HYPERDRIVE"
+# id = "YOUR_HYPERDRIVE_CONFIG_ID"
+#
+# Alternatively, set a TCP connection string secret without Hyperdrive:
+# npx wrangler secret put DATABASE_URL

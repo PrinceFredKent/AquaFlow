@@ -1,17 +1,20 @@
 import { and, desc, eq } from 'drizzle-orm';
-import { db } from './index.ts';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import * as schema from './schema.ts';
 import { drinkLogs, userPreferences, users } from './schema.ts';
 
+export type AquaFlowDb = NodePgDatabase<typeof schema>;
 export type PreferencesRow = typeof userPreferences.$inferSelect;
 export type DrinkLogRow = typeof drinkLogs.$inferSelect;
 
 export async function getOrCreateUser(
+  database: AquaFlowDb,
   uid: string,
   email: string,
   displayName?: string | null
 ) {
   try {
-    const result = await db
+    const result = await database
       .insert(users)
       .values({ uid, email, displayName: displayName ?? null })
       .onConflictDoUpdate({
@@ -26,9 +29,12 @@ export async function getOrCreateUser(
   }
 }
 
-export async function getOrCreatePreferences(userId: number): Promise<PreferencesRow> {
+export async function getOrCreatePreferences(
+  database: AquaFlowDb,
+  userId: number
+): Promise<PreferencesRow> {
   try {
-    const existing = await db
+    const existing = await database
       .select()
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId))
@@ -36,7 +42,7 @@ export async function getOrCreatePreferences(userId: number): Promise<Preference
     if (existing[0]) {
       return existing[0];
     }
-    const inserted = await db
+    const inserted = await database
       .insert(userPreferences)
       .values({ userId })
       .onConflictDoNothing({ target: userPreferences.userId })
@@ -44,7 +50,7 @@ export async function getOrCreatePreferences(userId: number): Promise<Preference
     if (inserted[0]) {
       return inserted[0];
     }
-    const fallback = await db
+    const fallback = await database
       .select()
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId))
@@ -61,12 +67,13 @@ export type PreferencesPatch = Partial<
 >;
 
 export async function updatePreferences(
+  database: AquaFlowDb,
   userId: number,
   patch: PreferencesPatch
 ): Promise<PreferencesRow> {
   try {
-    await getOrCreatePreferences(userId);
-    const result = await db
+    await getOrCreatePreferences(database, userId);
+    const result = await database
       .update(userPreferences)
       .set({ ...patch, updatedAt: new Date() })
       .where(eq(userPreferences.userId, userId))
@@ -79,11 +86,12 @@ export async function updatePreferences(
 }
 
 export async function getLogsForUserDate(
+  database: AquaFlowDb,
   userId: number,
   dateKey: string
 ): Promise<DrinkLogRow[]> {
   try {
-    return await db
+    return await database
       .select()
       .from(drinkLogs)
       .where(and(eq(drinkLogs.userId, userId), eq(drinkLogs.dateKey, dateKey)))
@@ -96,6 +104,7 @@ export async function getLogsForUserDate(
 }
 
 export async function createDrinkLog(
+  database: AquaFlowDb,
   userId: number,
   entry: {
     id: string;
@@ -107,7 +116,7 @@ export async function createDrinkLog(
   }
 ): Promise<DrinkLogRow> {
   try {
-    const result = await db
+    const result = await database
       .insert(drinkLogs)
       .values({
         id: entry.id,
@@ -127,6 +136,7 @@ export async function createDrinkLog(
 }
 
 export async function restoreDrinkLogs(
+  database: AquaFlowDb,
   userId: number,
   entries: Array<{
     id: string;
@@ -139,7 +149,7 @@ export async function restoreDrinkLogs(
 ): Promise<DrinkLogRow[]> {
   if (entries.length === 0) return [];
   try {
-    return await db
+    return await database
       .insert(drinkLogs)
       .values(
         entries.map((entry) => ({
@@ -161,6 +171,7 @@ export async function restoreDrinkLogs(
 }
 
 export async function updateDrinkLog(
+  database: AquaFlowDb,
   userId: number,
   id: string,
   patch: {
@@ -171,7 +182,7 @@ export async function updateDrinkLog(
   }
 ): Promise<DrinkLogRow | null> {
   try {
-    const result = await db
+    const result = await database
       .update(drinkLogs)
       .set(patch)
       .where(and(eq(drinkLogs.id, id), eq(drinkLogs.userId, userId)))
@@ -183,9 +194,13 @@ export async function updateDrinkLog(
   }
 }
 
-export async function deleteDrinkLog(userId: number, id: string): Promise<DrinkLogRow | null> {
+export async function deleteDrinkLog(
+  database: AquaFlowDb,
+  userId: number,
+  id: string
+): Promise<DrinkLogRow | null> {
   try {
-    const result = await db
+    const result = await database
       .delete(drinkLogs)
       .where(and(eq(drinkLogs.id, id), eq(drinkLogs.userId, userId)))
       .returning();
@@ -197,11 +212,12 @@ export async function deleteDrinkLog(userId: number, id: string): Promise<DrinkL
 }
 
 export async function clearDrinkLogsForDate(
+  database: AquaFlowDb,
   userId: number,
   dateKey: string
 ): Promise<DrinkLogRow[]> {
   try {
-    return await db
+    return await database
       .delete(drinkLogs)
       .where(and(eq(drinkLogs.userId, userId), eq(drinkLogs.dateKey, dateKey)))
       .returning();
